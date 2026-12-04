@@ -525,6 +525,13 @@ Deploy: API `railway up --service api --detach` (repo root); web
 - DHCR PDF titles are rough (first-line extraction).
 - Sentry/Langfuse observability not yet wired. Court rules & forms
   pipeline (plan step 3) not yet built.
+- Backlog (approved 2026-12-04, build when asked): `api_errors` table +
+  FastAPI middleware logging every 4xx/5xx (except routine 401s) with
+  timestamp, path, status, validation detail, guest-or-user flag — but
+  never the question text (privacy promise). Motivation: an external
+  evaluator hit silent 422s for weeks (V-2.23.2) and no log we check
+  would have shown it. Fold "check api_errors" into stats checks once
+  built; Sentry free tier on the web app later for client-side errors.
 
 ## Repo map
 
