@@ -640,7 +640,7 @@ function Home() {
     const historyTurns = priorThread
       .filter((x) => x.answer)
       .slice(-4)
-      .map((x) => ({ question: x.question, answer: x.answer!.answer }));
+      .map((x) => ({ question: x.question.slice(0, 2000), answer: x.answer!.answer }));
     const res = await fetch(`${API_URL}/ask/stream`, {
       method: "POST",
       headers: { "Content-Type": "application/json", ...authHeaders() },
@@ -651,6 +651,10 @@ function Home() {
       throw new Error("Please sign in.");
     }
     if (res.status === 402) throw new Error((await res.json()).detail ?? "Your trial has ended.");
+    if (res.status === 422)
+      throw new Error(
+        "That question is longer than the 2,000-character limit. Trim it, or split it into a question and a follow-up."
+      );
     if (!res.ok || !res.body) throw new Error(`HTTP ${res.status}`);
     const rem = res.headers.get("X-Guest-Remaining");
     if (rem !== null) setGuestLeft(Number(rem));
@@ -1232,6 +1236,7 @@ function Home() {
         <input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
+          maxLength={mode === "ask" ? 2000 : 500}
           placeholder={
             mode === "ask"
               ? thread.length
@@ -1952,7 +1957,7 @@ function Home() {
               <span className="text-xl font-semibold tracking-tight [font-family:var(--font-serif)]">
                 Casewise
               </span>
-              <span className="text-[10px] text-[#a39f8d] dark:text-neutral-500">V-2.23.1</span>
+              <span className="text-[10px] text-[#a39f8d] dark:text-neutral-500">V-2.23.2</span>
             </Link>
             <button
               onClick={toggleSidebar}
@@ -2221,7 +2226,7 @@ function Home() {
             <span className="text-lg font-semibold tracking-tight [font-family:var(--font-serif)]">
               Casewise
             </span>
-            <span className="text-[10px] text-[#a39f8d] dark:text-neutral-500">V-2.23.1</span>
+            <span className="text-[10px] text-[#a39f8d] dark:text-neutral-500">V-2.23.2</span>
           </Link>
           <button
             onClick={() => setMobileNavOpen(true)}

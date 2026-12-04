@@ -1,6 +1,6 @@
 # Casewise — Project Reference
 
-**Version: V-2.23.1** (2026-11-11)
+**Version: V-2.23.2** (2026-12-04)
 
 > Maintenance rule: this document is versioned with the product. When the
 > version shown in the app sidebar changes, update this file in the same
@@ -121,6 +121,15 @@ point-in-time questions ("what was the law when this lease was signed").
 - Domain: casewise.si on Vercel (Namecheap nameservers delegated to
   ns1/ns2.vercel-dns.com; SSL auto; app at /app). Deploy quirk: the live
   domain sometimes needs a SECOND `vercel deploy --prod` to pick up changes.
+- Ask question length (V-2.23.2, 2026-12-04): first real external
+  evaluator (attorney via LinkedIn) hit raw "HTTP 422" on follow-up
+  questions — the API capped ask questions at 500 chars and the client had
+  no maxLength and no friendly error. Fix: ask-path limits raised to 2000
+  chars (AskStreamIn.q, HistoryTurn.question, GET /ask + /ask/stream,
+  FeedbackIn.question; /search and draft/caseprep issue fields stay 500),
+  client maxLength 2000 on the ask input, history questions sliced to
+  2000, and 422 now maps to a plain-language error. Also fixed the guest
+  402 message claiming "7-day trial" (trial is 30 days).
 - Social links (V-2.23.1, 2026-11-11): LinkedIn
   (linkedin.com/company/casewise-si) and Facebook
   (facebook.com/profile.php?id=61595222507621) icons in the marketing

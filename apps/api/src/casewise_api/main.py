@@ -75,7 +75,7 @@ def paid_gated(user: dict = Depends(validate_token)) -> dict:
 
 GUEST_OVER_LIMIT_MSG = (
     f"You've used your {GUEST_LIMIT} free questions. Create a free account at "
-    "casewise.si/signup (7-day trial, no credit card) to keep researching."
+    "casewise.si/signup (30-day trial, no credit card) to keep researching."
 )
 
 
@@ -172,12 +172,12 @@ def search_endpoint(
 
 
 class HistoryTurn(BaseModel):
-    question: str = Field(min_length=1, max_length=500)
+    question: str = Field(min_length=1, max_length=2000)
     answer: str = Field(min_length=1, max_length=50_000)
 
 
 class AskStreamIn(BaseModel):
-    q: str = Field(min_length=3, max_length=500)
+    q: str = Field(min_length=3, max_length=2000)
     history: list[HistoryTurn] = Field(default_factory=list, max_length=6)
     as_of: str | None = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
@@ -209,7 +209,7 @@ def _stream_response(q: str, history: list[dict] | None, as_of: str | None = Non
 
 
 @app.get("/ask/stream")
-def ask_stream_get(q: str = Query(min_length=3, max_length=500), caller: dict = Depends(gated_or_guest)):
+def ask_stream_get(q: str = Query(min_length=3, max_length=2000), caller: dict = Depends(gated_or_guest)):
     return _stream_response(q, None, caller=caller)
 
 
@@ -406,7 +406,7 @@ def memo_endpoint(body: MemoIn, user: dict = Depends(gated)):
 
 
 class FeedbackIn(BaseModel):
-    question: str = Field(min_length=3, max_length=500)
+    question: str = Field(min_length=3, max_length=2000)
     answer: str = Field(min_length=1, max_length=50_000)
     model: str | None = Field(default=None, max_length=100)
     rating: Literal["up", "down"]
@@ -425,7 +425,7 @@ def feedback_endpoint(body: FeedbackIn, user: dict = Depends(validate_token)):
 
 
 @app.get("/ask", response_model=AskResponse)
-def ask_endpoint(q: str = Query(min_length=3, max_length=500), caller: dict = Depends(gated_or_guest)):
+def ask_endpoint(q: str = Query(min_length=3, max_length=2000), caller: dict = Depends(gated_or_guest)):
     if app.state.pool is None or not settings.voyage_api_key:
         raise HTTPException(503, "search is not configured (DATABASE_URL / VOYAGE_API_KEY)")
     if not settings.anthropic_api_key:
